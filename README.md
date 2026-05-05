@@ -2,8 +2,7 @@
 
 This is a compact code-only artifact for the main experiments of **LESA:
 Learning-based Shape-Aware Geospatial Query Processing**. It contains the code
-needed to reproduce the main RQ1/RQ2/RQ3 results in the paper, but does not
-bundle real datasets, trained checkpoints, or generated result files.
+needed to reproduce the main RQ1/RQ2/RQ3 results in the paper.
 
 ## 1. Contents
 
@@ -18,9 +17,6 @@ codebase/
   data/                         # empty dataset placeholders
 ```
 
-Only main paper experiments are included. Auxiliary ablations, scalability
-stress tests, storage breakdowns, and old exploratory scripts are intentionally
-omitted.
 
 ## 2. Environment
 
@@ -64,14 +60,6 @@ Each record should contain object id, geometry type (`polygon` or `polyline`),
 coordinates, centroid, and bounding box. See `data/README.md` for the expected
 layout.
 
-If using pretrained encoders instead of retraining, place checkpoints under:
-
-```text
-outputs/rq1_final_nonpoint/osm_ny/dae/shape_autoencoder_best.pth
-outputs/rq1_final_nonpoint/osm_sg/dae/shape_autoencoder_best.pth
-outputs/rq1_final_nonpoint/osm_ny/{cl,gru,lstm,poly2vec}/...
-outputs/rq1_final_nonpoint/osm_sg/{cl,gru,lstm,poly2vec}/...
-```
 
 ## 4. Quick Check
 
