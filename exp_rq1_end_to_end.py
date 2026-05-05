@@ -26,7 +26,7 @@ os.environ["KMP_DUPLICATE_LIB_OK"] = "TRUE"
 
 from geoshape_core import FusedJointBaseline, GeoShapeSystem, RTreeRefineBaseline  # noqa: E402
 from utils.experiment_data import load_joint_query_dataset, load_named_joint_query_dataset  # noqa: E402
-from utils.rq3_workload import (  # noqa: E402
+from utils.rq1_workload import (  # noqa: E402
     generate_mixed_regime_queries,
     generate_uniform_query_manifest,
     load_workload_manifest,
@@ -242,7 +242,7 @@ def percentile_or_nan(values: list[float], pct: float) -> float:
     return float(np.percentile(np.asarray(values, dtype=np.float64), pct))
 
 
-def load_rq3_bundle(
+def load_rq1_bundle(
     dataset_name: str,
     *,
     limit: int,
@@ -256,7 +256,7 @@ def load_rq3_bundle(
 ) -> tuple[str, dict[str, object]]:
     if full_data_dir or shape_data_dir:
         if not full_data_dir or not shape_data_dir:
-            raise ValueError("Custom RQ3 runs require both --full-data-dir and --shape-data-dir")
+            raise ValueError("Custom RQ1 runs require both --full-data-dir and --shape-data-dir")
         display_name = dataset_label or dataset_name
         bundle = load_joint_query_dataset(
             full_data_dir,
@@ -305,7 +305,7 @@ def build_geo_system(bundle: dict[str, object], args: argparse.Namespace, seed: 
 
 
 def evaluate_dataset(dataset_name: str, args: argparse.Namespace) -> tuple[list[dict], list[dict], list[dict], list[dict], list[dict], list[dict]]:
-    display_name, bundle = load_rq3_bundle(
+    display_name, bundle = load_rq1_bundle(
         dataset_name,
         limit=args.limit,
         split=args.split,
@@ -606,7 +606,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--output-dir",
         type=Path,
-        default=ROOT / "outputs" / "rq3_end_to_end_static",
+        default=ROOT / "outputs" / "rq1_end_to_end_static",
     )
     return parser.parse_args()
 
@@ -631,17 +631,17 @@ def main() -> None:
         bucket_summary_rows.extend(ds_bucket)
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
-    summary_json = args.output_dir / "rq3_end_to_end_static_summary.json"
-    summary_csv = args.output_dir / "rq3_end_to_end_static_summary.csv"
-    detail_csv = args.output_dir / "rq3_end_to_end_static_detail.csv"
-    quality_csv = args.output_dir / "rq3_answer_quality_summary.csv"
-    quality_json = args.output_dir / "rq3_answer_quality_summary.json"
-    quality_detail_csv = args.output_dir / "rq3_answer_quality_detail.csv"
-    quality_detail_json = args.output_dir / "rq3_answer_quality_detail.json"
-    audit_csv = args.output_dir / "rq3_aqo_audit_summary.csv"
-    audit_json = args.output_dir / "rq3_aqo_audit_summary.json"
-    bucket_csv = args.output_dir / "rq3_bucket_summary.csv"
-    bucket_json = args.output_dir / "rq3_bucket_summary.json"
+    summary_json = args.output_dir / "rq1_end_to_end_static_summary.json"
+    summary_csv = args.output_dir / "rq1_end_to_end_static_summary.csv"
+    detail_csv = args.output_dir / "rq1_end_to_end_static_detail.csv"
+    quality_csv = args.output_dir / "rq1_answer_quality_summary.csv"
+    quality_json = args.output_dir / "rq1_answer_quality_summary.json"
+    quality_detail_csv = args.output_dir / "rq1_answer_quality_detail.csv"
+    quality_detail_json = args.output_dir / "rq1_answer_quality_detail.json"
+    audit_csv = args.output_dir / "rq1_aqo_audit_summary.csv"
+    audit_json = args.output_dir / "rq1_aqo_audit_summary.json"
+    bucket_csv = args.output_dir / "rq1_bucket_summary.csv"
+    bucket_json = args.output_dir / "rq1_bucket_summary.json"
     summary_json.write_text(json.dumps(summary_rows, indent=2, ensure_ascii=False), encoding="utf-8")
     quality_json.write_text(json.dumps(quality_summary_rows, indent=2, ensure_ascii=False), encoding="utf-8")
     quality_detail_json.write_text(json.dumps(quality_detail_rows, indent=2, ensure_ascii=False), encoding="utf-8")

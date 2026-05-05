@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Measure CPU query latency for the RQ1 shape-retrieval path.
+"""Measure CPU query latency for the RQ2 shape-retrieval path.
 
 This script measures per-query latency on the shape retrieval path only:
   preprocess -> encode -> exact top-k search over a fixed clean gallery.
@@ -41,7 +41,7 @@ from utils.data_processing import GeometryProcessor  # noqa: E402
 
 
 def parse_args():
-    p = argparse.ArgumentParser(description="RQ1 query latency on CPU shape retrieval path.")
+    p = argparse.ArgumentParser(description="RQ2 query latency on CPU shape retrieval path.")
     p.add_argument("--weights-root", type=str, required=True)
     p.add_argument("--datasets", type=str, default="OSM-SG,OSM-NY")
     p.add_argument("--ny-jsonl", type=str, default=str(ROOT / "data" / "newyork_nonpoint" / "test.jsonl"))
@@ -62,7 +62,7 @@ def parse_args():
     p.add_argument("--no-canonicalization", action="store_true")
     p.add_argument("--polyline-no-canonicalization", action="store_true")
     p.add_argument("--allow-missing-weights", action="store_true")
-    p.add_argument("--out-dir", type=str, default=str(ROOT / "outputs" / "rq1_query_latency"))
+    p.add_argument("--out-dir", type=str, default=str(ROOT / "outputs" / "rq2_query_latency"))
     return p.parse_args()
 
 
@@ -72,6 +72,8 @@ def weight_path_for(weights_root: str, ds_key: str, fam_raw: str, fam: str) -> P
         return root / "model.pt"
     if fam in ("gru", "lstm"):
         return root / "final.pth"
+    if fam == "dae":
+        return root / "shape_autoencoder_best.pth"
     return root / "final_model.pth"
 
 
@@ -108,7 +110,7 @@ def main():
 
     device = torch.device(args.device)
     if device.type != "cpu":
-        raise ValueError("RQ1 query latency should be measured on CPU; pass --device cpu")
+        raise ValueError("RQ2 query latency should be measured on CPU; pass --device cpu")
 
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -283,8 +285,8 @@ def main():
     detail_df = pd.DataFrame(per_query_rows)
     summary_df = pd.DataFrame(summary_rows)
 
-    detail_path = out_dir / "rq1_query_latency_detail.csv"
-    summary_path = out_dir / "rq1_query_latency_summary.csv"
+    detail_path = out_dir / "rq2_query_latency_detail.csv"
+    summary_path = out_dir / "rq2_query_latency_summary.csv"
     detail_df.to_csv(detail_path, index=False)
     summary_df.to_csv(summary_path, index=False)
 
@@ -292,7 +294,7 @@ def main():
     print(f"Saved: {summary_path}")
     if not summary_df.empty:
         print("\n" + "=" * 104)
-        print("RQ1 QUERY LATENCY SUMMARY (CPU)")
+        print("RQ2 QUERY LATENCY SUMMARY (CPU)")
         print("=" * 104)
         print(
             f"{'Dataset':8s} {'Model':10s} | {'Prep(ms)':>10s} {'Encode(ms)':>10s} {'Search(ms)':>10s} {'Total(ms)':>10s}"

@@ -31,7 +31,7 @@ from utils.hilbert_encoder import HilbertEncoder
 
 ROOT = Path(__file__).resolve().parents[1]
 
-RQ2_HBR_TUNED_CONFIG: Dict[str, int] = {
+RQ3_HBR_TUNED_CONFIG: Dict[str, int] = {
     "num_bits": 32,
     "prefix_bits": 10,
     "threshold": 320,
@@ -39,7 +39,7 @@ RQ2_HBR_TUNED_CONFIG: Dict[str, int] = {
     "adaptive_min_split_count": 32,
 }
 
-PAPER_RQ2_MODELS: Tuple[str, ...] = (
+PAPER_RQ3_MODELS: Tuple[str, ...] = (
     "Hilbert-RMI",
     "Hilbert-GBDT",
     "Hilbert-MLP",
@@ -49,7 +49,7 @@ PAPER_RQ2_MODELS: Tuple[str, ...] = (
     "HBR",
 )
 
-RQ2_SUPPLEMENTARY_MODELS: Tuple[str, ...] = (
+RQ3_SUPPLEMENTARY_MODELS: Tuple[str, ...] = (
     "Hilbert-PGM",
 )
 
@@ -83,7 +83,7 @@ class LocationBenchmarkResult:
 
 
 @dataclass
-class RQ2SubsetInfo:
+class RQ3SubsetInfo:
     dataset: str
     data_dir: Path
     coords: np.ndarray
@@ -101,7 +101,7 @@ def set_global_seed(seed: int) -> None:
         torch.cuda.manual_seed_all(seed)
 
 
-def _validate_rq2_coords_ids(coords: np.ndarray, ids: Sequence[str], label: str) -> np.ndarray:
+def _validate_rq3_coords_ids(coords: np.ndarray, ids: Sequence[str], label: str) -> np.ndarray:
     arr = np.asarray(coords, dtype=np.float64)
     if arr.ndim != 2 or arr.shape[1] != 2:
         raise ValueError(f"{label} coords must have shape (N, 2), got {arr.shape}")
@@ -125,7 +125,7 @@ def resolve_dataset_dir(dataset: str, data_root: Path | None = None) -> Tuple[st
     mapped = DATASET_DIR_MAP.get(key)
     if mapped is None:
         raise ValueError(f"Unknown dataset '{dataset}'. Expected one of {sorted(DATASET_DIR_MAP)} or a data directory path.")
-    display = "OSM-NY" if mapped == "newyork" else "OSM-SG"
+    display = "OSM-NY" if mapped.startswith("newyork") else "OSM-SG"
     return display, root / mapped
 
 
@@ -220,7 +220,7 @@ def _load_centroids_filtered(
     return np.asarray(coords, dtype=np.float64), ids
 
 
-def load_rq2_dataset(
+def load_rq3_dataset(
     dataset: str,
     data_root: Path | None = None,
     splits: Sequence[str] = ("train", "val", "test"),
@@ -242,11 +242,11 @@ def load_rq2_dataset(
         )
     if coords.size == 0:
         raise RuntimeError(f"No centroid data found under {data_dir} for splits={list(splits)}")
-    coords = _validate_rq2_coords_ids(coords.astype(np.float64, copy=False), ids, f"RQ2 dataset {display_name}")
+    coords = _validate_rq3_coords_ids(coords.astype(np.float64, copy=False), ids, f"RQ3 dataset {display_name}")
     return display_name, data_dir, coords, ids
 
 
-def load_rq2_fractional_dataset(
+def load_rq3_fractional_dataset(
     dataset: str,
     *,
     sample_frac: float,
@@ -254,7 +254,7 @@ def load_rq2_fractional_dataset(
     splits: Sequence[str] = ("train", "val", "test"),
     seed: int = 42,
     allowed_types: Sequence[str] | None = None,
-) -> RQ2SubsetInfo:
+) -> RQ3SubsetInfo:
     if not (0.0 < float(sample_frac) <= 1.0):
         raise ValueError(f"sample_frac must be in (0, 1], got {sample_frac}")
 
@@ -297,8 +297,8 @@ def load_rq2_fractional_dataset(
         raise RuntimeError(f"No centroid data found under {data_dir} for splits={list(splits)}")
 
     coords = np.concatenate(coords_parts, axis=0)
-    coords = _validate_rq2_coords_ids(coords.astype(np.float64, copy=False), ids, f"RQ2 subset {display_name}")
-    return RQ2SubsetInfo(
+    coords = _validate_rq3_coords_ids(coords.astype(np.float64, copy=False), ids, f"RQ3 subset {display_name}")
+    return RQ3SubsetInfo(
         dataset=display_name,
         data_dir=data_dir,
         coords=coords,
@@ -329,11 +329,11 @@ def canonical_model_name(name: str) -> str:
         "learned": "HBR-Learned",
     }
     if key not in aliases:
-        raise ValueError(f"Unknown RQ2 model '{name}'")
+        raise ValueError(f"Unknown RQ3 model '{name}'")
     return aliases[key]
 
 
-def build_paper_rq2_model(name: str, device: str = "auto", show_progress: bool = False):
+def build_paper_rq3_model(name: str, device: str = "auto", show_progress: bool = False):
     canonical = canonical_model_name(name)
     resolved_device = str(resolve_torch_device(device))
 
@@ -380,26 +380,26 @@ def build_paper_rq2_model(name: str, device: str = "auto", show_progress: bool =
         return PCACDFIndexer(whiten=False)
     if canonical == "HBR":
         return BinaryHBRBaseline(
-            num_bits=RQ2_HBR_TUNED_CONFIG["num_bits"],
-            prefix_bits=RQ2_HBR_TUNED_CONFIG["prefix_bits"],
-            threshold=RQ2_HBR_TUNED_CONFIG["threshold"],
+            num_bits=RQ3_HBR_TUNED_CONFIG["num_bits"],
+            prefix_bits=RQ3_HBR_TUNED_CONFIG["prefix_bits"],
+            threshold=RQ3_HBR_TUNED_CONFIG["threshold"],
             adaptive_threshold=True,
-            adaptive_threshold_epochs=RQ2_HBR_TUNED_CONFIG["adaptive_threshold_epochs"],
-            adaptive_min_split_count=RQ2_HBR_TUNED_CONFIG["adaptive_min_split_count"],
+            adaptive_threshold_epochs=RQ3_HBR_TUNED_CONFIG["adaptive_threshold_epochs"],
+            adaptive_min_split_count=RQ3_HBR_TUNED_CONFIG["adaptive_min_split_count"],
         )
-    raise ValueError(f"Unsupported paper RQ2 model '{name}'")
+    raise ValueError(f"Unsupported paper RQ3 model '{name}'")
 
 
 def build_hbr_ablation_model(name: str):
     canonical = canonical_model_name(name)
     if canonical == "HBR-Learned":
         return BinaryHBRBaseline(
-            num_bits=RQ2_HBR_TUNED_CONFIG["num_bits"],
-            prefix_bits=RQ2_HBR_TUNED_CONFIG["prefix_bits"],
-            threshold=RQ2_HBR_TUNED_CONFIG["threshold"],
+            num_bits=RQ3_HBR_TUNED_CONFIG["num_bits"],
+            prefix_bits=RQ3_HBR_TUNED_CONFIG["prefix_bits"],
+            threshold=RQ3_HBR_TUNED_CONFIG["threshold"],
             adaptive_threshold=True,
-            adaptive_threshold_epochs=RQ2_HBR_TUNED_CONFIG["adaptive_threshold_epochs"],
-            adaptive_min_split_count=RQ2_HBR_TUNED_CONFIG["adaptive_min_split_count"],
+            adaptive_threshold_epochs=RQ3_HBR_TUNED_CONFIG["adaptive_threshold_epochs"],
+            adaptive_min_split_count=RQ3_HBR_TUNED_CONFIG["adaptive_min_split_count"],
         )
     if canonical == "HBR-Fixed-128":
         return BinaryHBRBaseline(num_bits=32, prefix_bits=10, threshold=128)
@@ -479,12 +479,12 @@ def benchmark_location_model(
     latency_queries: np.ndarray,
     latency_rounds: int = 5,
 ) -> LocationBenchmarkResult:
-    coords = _validate_rq2_coords_ids(coords, ids, f"RQ2 benchmark {model_name}")
+    coords = _validate_rq3_coords_ids(coords, ids, f"RQ3 benchmark {model_name}")
     latency_queries = np.asarray(latency_queries, dtype=np.float64)
     if latency_queries.ndim != 2 or latency_queries.shape[1] != 2:
-        raise ValueError(f"RQ2 latency queries must have shape (Q, 2), got {latency_queries.shape}")
+        raise ValueError(f"RQ3 latency queries must have shape (Q, 2), got {latency_queries.shape}")
     if not np.all(np.isfinite(latency_queries)):
-        raise ValueError("RQ2 latency queries contain non-finite values")
+        raise ValueError("RQ3 latency queries contain non-finite values")
     start = time.perf_counter()
     model.fit(coords, ids)
     build_seconds = time.perf_counter() - start

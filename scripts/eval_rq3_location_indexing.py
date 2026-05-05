@@ -9,12 +9,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.append(str(ROOT))
 
-from utils.rq2_benchmark import (  # noqa: E402
-    PAPER_RQ2_MODELS,
+from utils.rq3_benchmark import (  # noqa: E402
+    PAPER_RQ3_MODELS,
     benchmark_location_model,
-    build_paper_rq2_model,
+    build_paper_rq3_model,
     format_results_table,
-    load_rq2_dataset,
+    load_rq3_dataset,
     sample_real_queries,
     set_global_seed,
     write_results_csv,
@@ -24,7 +24,7 @@ from utils.rq2_benchmark import (  # noqa: E402
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Paper-aligned RQ2 benchmark for location indexing baselines."
+        description="Paper-aligned RQ3 benchmark for location indexing baselines."
     )
     parser.add_argument(
         "--datasets",
@@ -42,12 +42,12 @@ def parse_args() -> argparse.Namespace:
         "--splits",
         nargs="+",
         default=["train", "val", "test"],
-        help="Splits used for indexing and evaluation; RQ2 defaults to the full object corpus.",
+        help="Splits used for indexing and evaluation; RQ3 defaults to the full object corpus.",
     )
     parser.add_argument(
         "--models",
         nargs="+",
-        default=list(PAPER_RQ2_MODELS),
+        default=list(PAPER_RQ3_MODELS),
         help="Baselines to run; defaults to all models in the main paper table.",
     )
     parser.add_argument(
@@ -88,7 +88,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--output-dir",
         type=Path,
-        default=ROOT / "outputs" / "rq2_location_indexing",
+        default=ROOT / "outputs" / "rq3_location_indexing",
         help="Result output directory.",
     )
     return parser.parse_args()
@@ -101,19 +101,19 @@ def main() -> None:
 
     rows = []
     for dataset in args.datasets:
-        display_name, data_dir, coords, ids = load_rq2_dataset(
+        display_name, data_dir, coords, ids = load_rq3_dataset(
             dataset=dataset,
             data_root=args.data_root,
             splits=args.splits,
             max_samples=args.max_samples,
             seed=args.seed,
         )
-        logging.info("RQ2 dataset=%s data_dir=%s N=%d", display_name, data_dir, len(coords))
+        logging.info("RQ3 dataset=%s data_dir=%s N=%d", display_name, data_dir, len(coords))
         query_coords = sample_real_queries(coords, num_queries=args.latency_queries, seed=args.seed)
 
         for model_name in args.models:
             logging.info("Running %s on %s", model_name, display_name)
-            model = build_paper_rq2_model(
+            model = build_paper_rq3_model(
                 model_name,
                 device=args.device,
                 show_progress=args.show_progress,
@@ -129,12 +129,12 @@ def main() -> None:
             result.dataset = display_name
             rows.append(result)
             args.output_dir.mkdir(parents=True, exist_ok=True)
-            write_results_json(args.output_dir / "rq2_location_indexing.json", rows)
-            write_results_csv(args.output_dir / "rq2_location_indexing.csv", rows)
+            write_results_json(args.output_dir / "rq3_location_indexing.json", rows)
+            write_results_csv(args.output_dir / "rq3_location_indexing.csv", rows)
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
-    write_results_json(args.output_dir / "rq2_location_indexing.json", rows)
-    write_results_csv(args.output_dir / "rq2_location_indexing.csv", rows)
+    write_results_json(args.output_dir / "rq3_location_indexing.json", rows)
+    write_results_csv(args.output_dir / "rq3_location_indexing.csv", rows)
     print(format_results_table(rows))
 
 

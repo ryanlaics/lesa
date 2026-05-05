@@ -16,13 +16,13 @@ sys.path.append(str(ROOT))
 
 from model.binary_hbr import BinaryHBRBaseline  # noqa: E402
 from model.location_baselines import compute_coordinate_ranges  # noqa: E402
-from utils.rq2_benchmark import RQ2_HBR_TUNED_CONFIG, load_rq2_dataset, sample_real_queries, set_global_seed  # noqa: E402
+from utils.rq3_benchmark import RQ3_HBR_TUNED_CONFIG, load_rq3_dataset, sample_real_queries, set_global_seed  # noqa: E402
 
 PAPER_DEFAULT_SEED = 45
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="RQ2 counting and bounded-scan benchmark for HBR.")
+    parser = argparse.ArgumentParser(description="RQ3 counting and bounded-scan benchmark for HBR.")
     parser.add_argument("--datasets", nargs="+", default=["OSM-NY", "OSM-SG"])
     parser.add_argument("--splits", nargs="+", default=["train", "val", "test"])
     parser.add_argument("--seed", type=int, default=PAPER_DEFAULT_SEED)
@@ -30,7 +30,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--count-rounds", type=int, default=3)
     parser.add_argument("--radii", nargs="+", type=float, default=[0.005, 0.01, 0.02, 0.05])
     parser.add_argument("--max-samples", type=int, default=None)
-    parser.add_argument("--output-dir", type=Path, default=ROOT / "outputs" / "rq2_counting")
+    parser.add_argument("--output-dir", type=Path, default=ROOT / "outputs" / "rq3_counting")
     return parser.parse_args()
 
 
@@ -43,12 +43,12 @@ def build_rtree(coords: np.ndarray) -> index.Index:
 
 def build_hbr_aux(coords: np.ndarray) -> tuple[BinaryHBRBaseline, np.ndarray, np.ndarray]:
     hbr = BinaryHBRBaseline(
-        num_bits=RQ2_HBR_TUNED_CONFIG["num_bits"],
-        prefix_bits=RQ2_HBR_TUNED_CONFIG["prefix_bits"],
-        threshold=RQ2_HBR_TUNED_CONFIG["threshold"],
+        num_bits=RQ3_HBR_TUNED_CONFIG["num_bits"],
+        prefix_bits=RQ3_HBR_TUNED_CONFIG["prefix_bits"],
+        threshold=RQ3_HBR_TUNED_CONFIG["threshold"],
         adaptive_threshold=True,
-        adaptive_threshold_epochs=RQ2_HBR_TUNED_CONFIG["adaptive_threshold_epochs"],
-        adaptive_min_split_count=RQ2_HBR_TUNED_CONFIG["adaptive_min_split_count"],
+        adaptive_threshold_epochs=RQ3_HBR_TUNED_CONFIG["adaptive_threshold_epochs"],
+        adaptive_min_split_count=RQ3_HBR_TUNED_CONFIG["adaptive_min_split_count"],
     )
     hbr.fit(coords)
     keys = hbr.hilbert.encode_batch(coords).astype(np.uint64)
@@ -167,7 +167,7 @@ def main() -> None:
     summary_rows: list[dict] = []
 
     for dataset in args.datasets:
-        dataset_name, _, coords, _ = load_rq2_dataset(
+        dataset_name, _, coords, _ = load_rq3_dataset(
             dataset=dataset,
             splits=args.splits,
             max_samples=args.max_samples,
@@ -209,8 +209,8 @@ def main() -> None:
             )
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
-    json_path = args.output_dir / "rq2_counting_summary.json"
-    csv_path = args.output_dir / "rq2_counting_summary.csv"
+    json_path = args.output_dir / "rq3_counting_summary.json"
+    csv_path = args.output_dir / "rq3_counting_summary.csv"
     json_path.write_text(json.dumps(summary_rows, indent=2, ensure_ascii=False), encoding="utf-8")
     with csv_path.open("w", encoding="utf-8", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=list(summary_rows[0].keys()))

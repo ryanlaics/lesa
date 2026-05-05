@@ -7,7 +7,7 @@ Supports image models (DAE/VAE/CL) and sequence models (GRU/LSTM).
 
 Example:
   python scripts/eval_noise_pretrained.py \
-    --weights-root outputs/rq1_final_nonpoint \
+    --weights-root outputs/checkpoints \
     --ny-jsonl data/newyork_nonpoint/test.jsonl \
     --sg-jsonl data/singapore_nonpoint/test.jsonl \
     --sigmas 0.001 0.005 0.01 0.02 0.05 0.1 0.2 \
@@ -40,7 +40,7 @@ from utils.poly2vec_baseline import (
     load_poly2vec_state_dict,
     poly2vec_is_available,
 )
-from utils.rq1_model_utils import (
+from utils.rq2_model_utils import (
     infer_cl_proj_dim as infer_cl_proj_dim_from_ckpt,
     infer_seq_model_config as infer_seq_model_config_from_ckpt,
     infer_shape_latent_dim as infer_shape_latent_dim_from_ckpt,

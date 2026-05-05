@@ -1,7 +1,8 @@
-# Dataset Placement
+# Data Layout
 
-This artifact is code-only. Place the prepared LESA JSONL datasets here before
-running the experiments:
+Place the prepared JSONL datasets here before running the experiments.
+
+Expected layout:
 
 ```text
 data/
@@ -15,11 +16,4 @@ data/
     test.jsonl
 ```
 
-Each line is a JSON object with at least:
-
-```text
-id, type, coordinates or coords, centroid, bbox
-```
-
-`type` should be `polygon` or `polyline`. Coordinates are expected to use the
-same normalized/preprocessed format as in the paper experiments.
+The dataset archive is linked from the top-level `README.md`.

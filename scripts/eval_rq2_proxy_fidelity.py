@@ -19,7 +19,7 @@ sys.path.append(str(ROOT))
 
 from model.shape_autoencoder import LightShapeAutoencoder64  # noqa: E402
 from utils.data_processing import GeometryProcessor  # noqa: E402
-from utils.rq1_model_utils import infer_shape_latent_dim, unwrap_model_state  # noqa: E402
+from utils.rq2_model_utils import infer_shape_latent_dim, unwrap_model_state  # noqa: E402
 
 
 @dataclass
@@ -45,13 +45,13 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Evaluate fidelity of CGE cosine similarity against exact geometric measures.")
     parser.add_argument("--dataset", type=str, default="OSM-SG")
     parser.add_argument("--jsonl", type=Path, default=ROOT / "data" / "singapore_nonpoint" / "test.jsonl")
-    parser.add_argument("--weights", type=Path, default=ROOT / "outputs" / "rq1_final_nonpoint" / "osm_sg" / "dae" / "shape_autoencoder_best.pth")
+    parser.add_argument("--weights", type=Path, default=ROOT / "outputs" / "checkpoints" / "osm_sg" / "dae" / "shape_autoencoder_best.pth")
     parser.add_argument("--img-size", type=int, default=64)
     parser.add_argument("--queries", type=int, default=200)
     parser.add_argument("--gallery-size", type=int, default=1000)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--device", type=str, default="cpu")
-    parser.add_argument("--output-dir", type=Path, default=ROOT / "outputs" / "rq1_proxy_fidelity")
+    parser.add_argument("--output-dir", type=Path, default=ROOT / "outputs" / "rq2_proxy_fidelity")
     return parser.parse_args()
 
 

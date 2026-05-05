@@ -1,22 +1,21 @@
 # LESA VLDB Artifact Codebase
 
-This is a compact code-only artifact for the main experiments of **LESA:
-Learning-based Shape-Aware Geospatial Query Processing**. It contains the code
-needed to reproduce the main RQ1/RQ2/RQ3 results in the paper.
+This is the code-only artifact for **LESA: A Learning-based Adaptive Framework
+for Shape-aware Geospatial Queries**. It contains the main experiment drivers
+for the paper's RQ1/RQ2/RQ3 results.
 
 ## 1. Contents
 
 ```text
 codebase/
-  geoshape_core.py              # LESA system implementation
-  exp_rq3_end_to_end.py         # RQ1 end-to-end query execution
-  model/                        # CGE, HBR, and baseline model definitions
-  utils/                        # data loading, Hilbert/HBR, workload helpers
-  scripts/                      # main experiment and plotting scripts
-  poly2vec-main/                # Poly2Vec baseline source
-  data/                         # empty dataset placeholders
+  geoshape_core.py              # LESA query engine and baselines
+  exp_rq1_end_to_end.py         # RQ1 end-to-end query execution
+  model/                        # CGE, HBR, and location-index baselines
+  utils/                        # data loading, Hilbert/HBR, and workload helpers
+  scripts/                      # numerical experiment scripts
+  poly2vec-main/                # third-party Poly2Vec baseline source
+  data/                         # dataset placeholder
 ```
-
 
 ## 2. Environment
 
@@ -30,7 +29,7 @@ pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-For paper-aligned CPU timing, use one thread:
+For paper-aligned CPU timing:
 
 ```bash
 export OMP_NUM_THREADS=1
@@ -40,158 +39,121 @@ export VECLIB_MAXIMUM_THREADS=1
 export NUMEXPR_NUM_THREADS=1
 ```
 
-## 3. Data Layout
+RQ1/RQ3 evaluation runs on CPU. A CUDA GPU is useful only if reviewers choose
+to retrain CGE checkpoints.
 
-Place the prepared JSONL datasets under:
+## 3. Data and Checkpoints
+
+Prepared OSM-NY and OSM-SG JSONL datasets are available at:
+
+https://drive.google.com/file/d/1SQLzVAU9TaBpktyJx6fTxLn_d9Dfu9gc/view?usp=sharing
+
+Extract the archive so the layout is:
 
 ```text
 data/
-  newyork_nonpoint/
-    train.jsonl
-    val.jsonl
-    test.jsonl
-  singapore_nonpoint/
-    train.jsonl
-    val.jsonl
-    test.jsonl
+  newyork_nonpoint/{train,val,test}.jsonl
+  singapore_nonpoint/{train,val,test}.jsonl
 ```
 
-Each record should contain object id, geometry type (`polygon` or `polyline`),
-coordinates, centroid, and bounding box. See `data/README.md` for the expected
-layout.
+Place pretrained CGE checkpoints under:
 
+```text
+outputs/checkpoints/osm_ny/dae/shape_autoencoder_best.pth
+outputs/checkpoints/osm_sg/dae/shape_autoencoder_best.pth
+```
+
+If checkpoints are unavailable, train them with the RQ2 commands below.
 
 ## 4. Quick Check
 
 ```bash
-python -m py_compile geoshape_core.py exp_rq3_end_to_end.py
+python -m py_compile geoshape_core.py exp_rq1_end_to_end.py
 python - <<'PY'
 import geoshape_core
 import model.shape_autoencoder
 import model.binary_hbr
 import utils.experiment_data
-import utils.rq2_benchmark
+import utils.rq3_benchmark
 print("LESA artifact imports succeeded.")
 PY
 ```
 
 ## 5. Main Experiments
 
-Most experiment scripts use the paper configuration as their default. The
-commands below therefore only pass dataset/checkpoint locations, output
-locations, and dataset-specific switches.
-
-### RQ1: End-to-End Query Execution
-
-Run OSM-NY:
+### 5.1 RQ1: End-to-End Query Execution
 
 ```bash
-python exp_rq3_end_to_end.py \
+python exp_rq1_end_to_end.py \
   --datasets OSM-NY \
   --full-data-dir data/newyork_nonpoint \
   --shape-data-dir data/newyork_nonpoint \
-  --weights-path outputs/rq1_final_nonpoint/osm_ny/dae/shape_autoencoder_best.pth \
+  --weights-path outputs/checkpoints/osm_ny/dae/shape_autoencoder_best.pth \
   --output-dir outputs/rq1_main/osm_ny
-```
 
-Run OSM-SG:
-
-```bash
-python exp_rq3_end_to_end.py \
+python exp_rq1_end_to_end.py \
   --datasets OSM-SG \
   --full-data-dir data/singapore_nonpoint \
   --shape-data-dir data/singapore_nonpoint \
-  --weights-path outputs/rq1_final_nonpoint/osm_sg/dae/shape_autoencoder_best.pth \
+  --weights-path outputs/checkpoints/osm_sg/dae/shape_autoencoder_best.pth \
   --adaptive-hbr-bucket-ceiling 5 \
   --output-dir outputs/rq1_main/osm_sg
 ```
 
-Outputs include:
+Main outputs:
 
 ```text
-rq3_end_to_end_static_summary.csv
-rq3_answer_quality_summary.csv
-rq3_bucket_summary.csv
+rq1_end_to_end_static_summary.csv
+rq1_answer_quality_summary.csv
+rq1_bucket_summary.csv
 ```
 
-To plot the regime-crossover figure, combine the NY/SG bucket summaries and run:
+### 5.2 RQ2: Shape Index Validation
 
-```bash
-python scripts/plot_rq3_regime.py \
-  --input-csv outputs/rq1_main/combined_bucket_summary.csv \
-  --output outputs/figures/rq3_regime_curves.pdf
-```
-
-### RQ2: Shape Index Validation
-
-Train CGE if checkpoints are unavailable:
-
-```bash
-python scripts/train_shape_autoencoder.py
-```
-
-Use the same command with `data/singapore_nonpoint` and
-`outputs/rq1_final_nonpoint/osm_sg/dae` for OSM-SG:
+Train CGE checkpoints if needed:
 
 ```bash
 python scripts/train_shape_autoencoder.py \
+  --data_dir data/newyork_nonpoint \
+  --output_dir outputs/checkpoints/osm_ny/dae
+
+python scripts/train_shape_autoencoder.py \
   --data_dir data/singapore_nonpoint \
-  --output_dir outputs/rq1_final_nonpoint/osm_sg/dae
+  --output_dir outputs/checkpoints/osm_sg/dae
 ```
 
-Run robustness and latency evaluations:
+Run the numerical RQ2 evaluations:
 
 ```bash
 python scripts/eval_geometry_corruption_pretrained.py \
-  --weights-root outputs/rq1_final_nonpoint \
+  --weights-root outputs/checkpoints \
   --out-dir outputs/rq2_corruption
 
-python scripts/eval_rq1_query_latency.py \
-  --weights-root outputs/rq1_final_nonpoint \
+python scripts/eval_rq2_query_latency.py \
+  --weights-root outputs/checkpoints \
   --out-dir outputs/rq2_latency
-```
 
-Fresh rotation sweeps use `scripts/exp_rotation_invariance.py` with explicit
-model checkpoint paths. The paper-style combined robustness plot can be
-regenerated directly from the embedded paper data below.
-
-Run fidelity and qualitative retrieval:
-
-```bash
-python scripts/eval_rq1_proxy_fidelity.py \
+python scripts/eval_rq2_proxy_fidelity.py \
   --output-dir outputs/rq2_fidelity
-
-python scripts/plot_cge_top4_retrieval.py \
-  --output outputs/figures/fig_shapesample_sg.pdf
 ```
 
-The paper-style robustness figure can be regenerated with:
+### 5.3 RQ3: Location Index Validation
 
 ```bash
-python scripts/plot_rq1_joint_curves.py
-```
-
-### RQ3: Location Index Validation
-
-Run the main learned location-index benchmark:
-
-```bash
-python scripts/eval_rq2_location_indexing.py \
+python scripts/eval_rq3_location_indexing.py \
   --data-root data \
   --output-dir outputs/rq3_location_indexing
-```
 
-Run HBR counting and bounded scans:
-
-```bash
-python scripts/eval_rq2_counting.py \
+python scripts/eval_rq3_counting.py \
   --radii 0.01 0.02 \
   --output-dir outputs/rq3_counting
 ```
 
 ## 6. Notes
 
-- Random seeds are fixed in the commands above.
-- Small latency differences across machines are expected.
+- The artifact is code-only; datasets, checkpoints, and generated outputs are
+  intentionally not included.
 - `Oracle` is a non-deployable latency reference, not a learned strategy.
-- `poly2vec-main/` is included only as source code for the Poly2Vec baseline.
+- Small timing differences across machines and repeated runs are expected.
+- `poly2vec-main/` is included as third-party baseline source and is not
+  invoked directly by the commands above.

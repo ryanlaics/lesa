@@ -330,7 +330,7 @@ def save_sample_images(model, dataloader, device, output_dir, epoch, num_samples
 def main():
     parser = argparse.ArgumentParser(description='Train shape autoencoder models.')
     parser.add_argument('--data_dir', type=str, default=str(Path(__file__).resolve().parents[1] / 'data' / 'newyork_nonpoint'), help='Dataset directory.')
-    parser.add_argument('--output_dir', type=str, default='outputs/rq1_final_nonpoint/osm_ny/dae', help='Output directory.')
+    parser.add_argument('--output_dir', type=str, default='outputs/checkpoints/osm_ny/dae', help='Output directory.')
     parser.add_argument('--batch_size', type=int, default=32, help='Batch size.')
     parser.add_argument('--epochs', type=int, default=100, help='Number of training epochs.')
     parser.add_argument('--lr', type=float, default=1e-3, help='Learning rate.')

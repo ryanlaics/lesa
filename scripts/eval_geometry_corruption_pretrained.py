@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Evaluate RQ1 robustness under CGE-style geometry corruption.
+"""Evaluate RQ2 robustness under CGE-style geometry corruption.
 
 This is a test-time robustness protocol: the gallery remains clean while each
 query is perturbed by the same topology-preserving corruptions used by CGE
@@ -158,6 +158,8 @@ def weight_path_for(weights_root: str, ds_key: str, fam_raw: str, fam: str) -> P
         return root / "model.pt"
     if fam in ("gru", "lstm"):
         return root / "final.pth"
+    if fam == "dae":
+        return root / "shape_autoencoder_best.pth"
     return root / "final_model.pth"
 
 

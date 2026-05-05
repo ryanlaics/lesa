@@ -25,7 +25,7 @@ except ImportError:
 try:
     import hnswlib
 except ImportError:
-    logger.error("hnswlib not found. Please install hnswlib for the RQ3 vector indexes.")
+    logger.error("hnswlib not found. Please install hnswlib for the RQ1 vector indexes.")
     sys.exit(1)
 
 # Add utils to path
@@ -447,12 +447,12 @@ class GeoShapeSystem:
         logger.info("Initializing GeoShape System...")
         self.seed = int(seed)
         self.ids = np.asarray(ids)
-        self.shapes = _validate_shape_embeddings(shapes, "RQ3 shape embeddings")
-        self.locs = _validate_normalized_locations(locs, "RQ3 shape locations")
+        self.shapes = _validate_shape_embeddings(shapes, "RQ1 shape embeddings")
+        self.locs = _validate_normalized_locations(locs, "RQ1 shape locations")
         self.all_ids = np.asarray(all_ids if all_ids is not None else ids)
-        self.all_locs = _validate_normalized_locations(all_locs if all_locs is not None else locs, "RQ3 full locations")
-        _ensure_unique_ids(self.ids, "RQ3 shape ids")
-        _ensure_unique_ids(self.all_ids, "RQ3 full ids")
+        self.all_locs = _validate_normalized_locations(all_locs if all_locs is not None else locs, "RQ1 full locations")
+        _ensure_unique_ids(self.ids, "RQ1 shape ids")
+        _ensure_unique_ids(self.all_ids, "RQ1 full ids")
         if self.shapes.ndim != 2:
             raise ValueError("shapes must be a 2D array")
         if len(self.shapes) != len(self.locs):
@@ -462,7 +462,7 @@ class GeoShapeSystem:
         all_id_set = set(str(x) for x in self.all_ids)
         missing_shape_ids = [str(x) for x in self.ids if str(x) not in all_id_set]
         if missing_shape_ids:
-            raise ValueError(f"RQ3 shape ids are not a subset of full ids; first missing id: {missing_shape_ids[0]}")
+            raise ValueError(f"RQ1 shape ids are not a subset of full ids; first missing id: {missing_shape_ids[0]}")
         self.shape_object_count = int(len(self.ids))
         self.full_object_count = int(len(self.all_ids))
         self.embed_dim = int(self.shapes.shape[1]) if len(self.shapes) > 0 else EMBED_DIM

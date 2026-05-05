@@ -131,10 +131,10 @@ def resolve_shape_weights_path(weights_path: str | Path | None = None) -> Path:
         return path
 
     candidates = [
-        ROOT / "outputs" / "shape_autoencoder_cnn" / "shape_autoencoder_best.pth",
-        ROOT / "outputs" / "shape_autoencoder_cnn" / "final_model.pth",
-        ROOT / "outputs" / "shape_standard_256" / "shape_standard_best.pth",
-        ROOT / "outputs" / "shape_lightweight_256" / "shape_lightweight_best.pth",
+        ROOT / "outputs" / "checkpoints" / "osm_ny" / "dae" / "shape_autoencoder_best.pth",
+        ROOT / "outputs" / "checkpoints" / "osm_sg" / "dae" / "shape_autoencoder_best.pth",
+        ROOT / "outputs" / "checkpoints" / "osm_ny" / "dae" / "final_model.pth",
+        ROOT / "outputs" / "checkpoints" / "osm_sg" / "dae" / "final_model.pth",
     ]
     for path in candidates:
         if path.exists():
