@@ -1,0 +1,29 @@
+# LESA VLDB artifact dependencies
+#
+# The paper reports single-thread CPU timings.  GPU support is optional and
+# only needed if reviewers choose to retrain neural models.
+
+numpy>=1.23
+pandas>=1.5
+numexpr>=2.10.2
+bottleneck>=1.4.2
+scipy>=1.10
+scikit-learn>=1.2
+
+torch>=1.12
+torchvision>=0.13
+
+matplotlib>=3.6
+tqdm>=4.64
+Pillow>=9.0
+opencv-python>=4.6
+
+shapely>=2.0
+rtree>=1.0
+hnswlib>=0.7
+numba>=0.56
+
+# Optional: needed only for regenerating datasets directly from raw OSM
+# extracts, not for the paper experiments once JSONL data are prepared.
+osmium>=3.4
+pyproj>=3.3
