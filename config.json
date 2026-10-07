@@ -1,0 +1,21 @@
+{
+  "query_engine": {
+    "codebook_size": 256,
+    "adaptive_k_cap_multiplier": 5000,
+    "adaptive_cost_calibration_queries": 128,
+    "adaptive_cost_regularization": 0.001,
+    "adaptive_cost_shape_penalty_ms": 1.0,
+    "adaptive_hbr_refine_margin_ms": -1.0,
+    "shape_search_ef_floor": 200,
+    "adaptive_head_guard_results": 1,
+    "adaptive_shape_fallback": false,
+    "adaptive_hbr_bucket_ceiling": 0,
+    "shape_exact_scan_fraction": 0.03
+  },
+  "eta": {
+    "OSM-NY": 10,
+    "OSM-SG": 30,
+    "MS-Bldg.": 10,
+    "HydroLAKES": 10
+  }
+}

@@ -1,159 +1,79 @@
-# LESA VLDB Artifact Codebase
+# LESA — SIGMOD 2027 Review Artifact
 
-This is the code-only artifact for **LESA: A Learning-based Adaptive Framework
-for Shape-aware Geospatial Queries**. It contains the main experiment drivers
-for the paper's RQ1/RQ2/RQ3 results.
+This artifact accompanies **LESA: A Learning-based Adaptive Framework for Shape-aware Geospatial Queries**, submitted to the SIGMOD 2027 Research Track. It implements CGE for shape encoding, HBR for spatial access, and AQO for cost-based selection between Location-First and Shape-First execution.
 
-## 1. Contents
+## Code structure
 
-```text
-codebase/
-  geoshape_core.py              # LESA query engine and baselines
-  exp_rq1_end_to_end.py         # RQ1 end-to-end query execution
-  model/                        # CGE, HBR, and location-index baselines
-  utils/                        # data loading, Hilbert/HBR, and workload helpers
-  scripts/                      # numerical experiment scripts
-  poly2vec-main/                # third-party Poly2Vec baseline source
-  data/                         # dataset placeholder
-```
+- `model/shape_autoencoder.py`: CGE encoder, decoder, and reconstruction loss.
+- `utils/data_processing.py`, `utils/cge_views.py`: canonicalization, rasterization, and geometry-space denoising.
+- `model/binary_hbr.py`, `utils/hilbert_encoder.py`: Hilbert-prefix routing, linear experts, and learned splitting.
+- `geoshape_core.py`: spatial statistics, shape density, probe budgeting, calibrated cost models, and the two query execution orders.
+- `cpp/hbr_lookup.hpp`, `utils/export_hbr.py`: bounded exact key correction and tree export.
+- `scripts/`: dataset preparation, CGE training, query execution, and a synthetic smoke check.
 
-## 2. Environment
+## Installation and smoke test
 
-Use Python 3.10 or newer.
+Python 3.10 or newer; C++17 only for the optional exact-lookup header.
 
 ```bash
-cd codebase
 python -m venv .venv
 source .venv/bin/activate
-pip install --upgrade pip
 pip install -r requirements.txt
-```
-
-For paper-aligned CPU timing:
-
-```bash
 export OMP_NUM_THREADS=1
 export OPENBLAS_NUM_THREADS=1
 export MKL_NUM_THREADS=1
 export VECLIB_MAXIMUM_THREADS=1
-export NUMEXPR_NUM_THREADS=1
+python scripts/smoke.py
 ```
 
-RQ1/RQ3 evaluation runs on CPU. A CUDA GPU is useful only if reviewers choose
-to retrain CGE checkpoints.
+The smoke check creates a small synthetic corpus in memory, runs CGE forward/backward, checks exact spatial filtering, and executes Shape-First and AQO. CGE training supports CPU or CUDA; query execution uses CPU.
 
-## 3. Data and Checkpoints
+## Geometry input
 
-Prepared OSM-NY and OSM-SG JSONL datasets are available at:
+Use one JSON object per line:
 
-https://drive.google.com/file/d/1SQLzVAU9TaBpktyJx6fTxLn_d9Dfu9gc/view?usp=sharing
-
-Extract the archive so the layout is:
-
-```text
-data/
-  newyork_nonpoint/{train,val,test}.jsonl
-  singapore_nonpoint/{train,val,test}.jsonl
+```json
+{"id":"object-0","type":"polygon","coords":[[0,0],[2,0],[2,1],[0,1],[0,0]],"centroid":[1,0.5]}
 ```
 
-Place pretrained CGE checkpoints under:
+`type` is `polygon` or `polyline`. `coords` is an ordered vertex array; polygon input uses the exterior ring. `centroid` is the spatial anchor. If omitted, the loader computes the area centroid or length-weighted centroid. All records must share a coordinate system. Use projected coordinates for OSM-SG, as in the paper. The query CLI normalizes centroid coordinates to `[0,1]^2` using corpus bounds and prints those bounds. Query windows use these normalized coordinates.
 
-```text
-outputs/checkpoints/osm_ny/dae/shape_autoencoder_best.pth
-outputs/checkpoints/osm_sg/dae/shape_autoencoder_best.pth
-```
+Public sources, preparation commands, and dataset layout are documented in [DATASETS.md](DATASETS.md). Raw-data preparation uses the optional dependencies in `requirements-data.txt`.
 
-If checkpoints are unavailable, train them with the RQ2 commands below.
-
-## 4. Quick Check
+## CGE training
 
 ```bash
-python -m py_compile geoshape_core.py exp_rq1_end_to_end.py
-python - <<'PY'
-import geoshape_core
-import model.shape_autoencoder
-import model.binary_hbr
-import utils.experiment_data
-import utils.rq3_benchmark
-print("LESA artifact imports succeeded.")
-PY
+python scripts/train_cge.py \
+  --train data/singapore_nonpoint/train.jsonl \
+  --val data/singapore_nonpoint/val.jsonl \
+  --output outputs/cge --epochs 100 --device cpu
 ```
 
-## 5. Main Experiments
+The training entry point uses the core encoder and geometry-corruption routines, MSE reconstruction, Adam, and a cosine learning-rate schedule. Polygons use PCA alignment; polylines retain orientation. It saves a state dictionary at `outputs/cge/shape_autoencoder_best.pth`. Training and validation files must contain disjoint objects. Use `--epochs 50` for the MS-Bldg. configuration.
 
-### 5.1 RQ1: End-to-End Query Execution
+## Query execution
 
 ```bash
-python exp_rq1_end_to_end.py \
-  --datasets OSM-NY \
-  --full-data-dir data/newyork_nonpoint \
-  --shape-data-dir data/newyork_nonpoint \
-  --weights-path outputs/checkpoints/osm_ny/dae/shape_autoencoder_best.pth \
-  --output-dir outputs/rq1_main/osm_ny
-
-python exp_rq1_end_to_end.py \
-  --datasets OSM-SG \
-  --full-data-dir data/singapore_nonpoint \
-  --shape-data-dir data/singapore_nonpoint \
-  --weights-path outputs/checkpoints/osm_sg/dae/shape_autoencoder_best.pth \
-  --adaptive-hbr-bucket-ceiling 5 \
-  --output-dir outputs/rq1_main/osm_sg
+python scripts/query.py \
+  --corpus data/singapore_nonpoint/train.jsonl \
+  --weights outputs/cge/shape_autoencoder_best.pth \
+  --dataset OSM-SG --target-index 0 \
+  --window 0.2 0.2 0.4 0.4 --k 10
 ```
 
-Main outputs:
+To encode an ad-hoc target, pass `--target data/target.jsonl`; its first record supplies the target geometry. The output reports the selected access order, query-execution latency, and object IDs. Execution timing starts from an available query embedding. Index construction, encoder inference, and cost calibration precede that timer.
 
-```text
-rq1_end_to_end_static_summary.csv
-rq1_answer_quality_summary.csv
-rq1_bucket_summary.csv
+`config.json` sets the main AQO parameters, including `eta=30` for OSM-SG and `eta=10` for the other datasets. The engine receives unit shape vectors, normalized locations, and shared object IDs. `static_location_first` and `static_shape_first` expose its two execution paths. The package provides the core method implementation with runnable data preparation, training, and query entry points.
+
+HBR parameters control routing stride, reference-subtree population, and split-policy training. The query engine uses the RQ1 constructor settings. The RQ3 grid-selected HBR configuration uses reference population 320, root/descendant eligibility 32/64, and 12 split-training epochs, as recorded in the paper appendix.
+
+## Exact Hilbert-key lookup
+
+`cpp/hbr_lookup.hpp` implements lower-bound lookup over exported 32-bit Hilbert keys using stride 10. It supports duplicate and absent keys; two lower bounds give a half-open interval count. 
+
+```python
+from utils.export_hbr import export_hbr
+export_hbr(engine.hbr, "outputs/router")
 ```
 
-### 5.2 RQ2: Shape Index Validation
-
-Train CGE checkpoints if needed:
-
-```bash
-python scripts/train_shape_autoencoder.py \
-  --data_dir data/newyork_nonpoint \
-  --output_dir outputs/checkpoints/osm_ny/dae
-
-python scripts/train_shape_autoencoder.py \
-  --data_dir data/singapore_nonpoint \
-  --output_dir outputs/checkpoints/osm_sg/dae
-```
-
-Run the numerical RQ2 evaluations:
-
-```bash
-python scripts/eval_geometry_corruption_pretrained.py \
-  --weights-root outputs/checkpoints \
-  --out-dir outputs/rq2_corruption
-
-python scripts/eval_rq2_query_latency.py \
-  --weights-root outputs/checkpoints \
-  --out-dir outputs/rq2_latency
-
-python scripts/eval_rq2_proxy_fidelity.py \
-  --output-dir outputs/rq2_fidelity
-```
-
-### 5.3 RQ3: Location Index Validation
-
-```bash
-python scripts/eval_rq3_location_indexing.py \
-  --data-root data \
-  --output-dir outputs/rq3_location_indexing
-
-python scripts/eval_rq3_counting.py \
-  --radii 0.01 0.02 \
-  --output-dir outputs/rq3_counting
-```
-
-## 6. Notes
-
-- The artifact is code-only; datasets, checkpoints, and generated outputs are
-  intentionally not included.
-- `Oracle` is a non-deployable latency reference, not a learned strategy.
-- Small timing differences across machines and repeated runs are expected.
-- `poly2vec-main/` is included as third-party baseline source and is not
-  invoked directly by the commands above.
+This writes `router.entries.bin` and `router.shifts.bin`. Load them into `lesa::Tree` and call `lesa::lookup<false>(tree, sorted_keys, key, counters)`.

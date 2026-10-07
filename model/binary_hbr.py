@@ -7,7 +7,7 @@ import numpy as np
 import torch
 import torch.nn as nn
 
-from model.location_baselines import BaseLocationBaseline, compute_coordinate_ranges, normalized_ranks
+from model.hbr_utils import BaseLocationBaseline, compute_coordinate_ranges, normalized_ranks
 
 logger = logging.getLogger(__name__)
 
@@ -508,3 +508,28 @@ class BinaryHBRBaseline(BaseLocationBaseline):
                     preds[mask] = child.predict(None, keys=keys[mask])
         
         return np.clip(preds, 0.0, 1.0)
+
+    def predict_key_scalar(self, key: int | float) -> float:
+        """Predict one key by following only its routed child at each level."""
+        key_value = float(key)
+        key_array = np.asarray([key_value], dtype=np.float64)
+        bucket_id = int(self._get_bucket_id(key_array)[0])
+        prediction = float(self.slopes[bucket_id] * key_value + self.intercepts[bucket_id])
+
+        if self.global_residual and self.global_net is not None:
+            with torch.no_grad():
+                key_tensor = torch.zeros((1, 1), dtype=torch.float32)
+                bucket_tensor = torch.tensor([[bucket_id]], dtype=torch.float32)
+                prediction += float(self.global_net(key_tensor, bucket_tensor)[0, 0].item())
+
+        if self.use_neural_residual and bucket_id in self.residual_nets:
+            expert = self.residual_nets[bucket_id]
+            normalized = (key_value - expert["min"]) / expert["range"]
+            with torch.no_grad():
+                value = torch.tensor([[normalized]], dtype=torch.float32)
+                prediction += float(expert["net"](value)[0, 0].item())
+
+        child = self.children.get(bucket_id)
+        if child is not None:
+            prediction = child.predict_key_scalar(key_value)
+        return float(np.clip(prediction, 0.0, 1.0))
