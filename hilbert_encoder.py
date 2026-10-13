@@ -366,3 +366,75 @@ def _hilbert_to_xy_optimized(hilbert_index: int, bits_per_dim: int) -> Tuple[int
     return x, y
 
 
+def test_hilbert_encoder():
+    """Enhanced test function for HilbertEncoder."""
+    print("Testing HilbertEncoder...")
+    
+    # Test different configurations
+    for num_bits in [16, 32, 48]:
+        print(f"\nTesting with {num_bits} bits:")
+        encoder = HilbertEncoder(num_bits=num_bits)
+        
+        # Test single coordinate
+        lon, lat = -74.006, 40.7128  # New York City
+        hilbert_key = encoder.encode(lon, lat)
+        decoded_lon, decoded_lat = encoder.decode(hilbert_key)
+        
+        print(f"  Original: ({lon}, {lat})")
+        print(f"  Hilbert Key: {hilbert_key}")
+        print(f"  Decoded: ({decoded_lon:.6f}, {decoded_lat:.6f})")
+        print(f"  Error: ({abs(lon - decoded_lon):.6f}, {abs(lat - decoded_lat):.6f})")
+    
+    # Test batch encoding
+    encoder = HilbertEncoder(num_bits=32)
+    encoder.enable_caching()
+    
+    coords = np.array([
+        [-74.006, 40.7128],   # NYC
+        [-118.2437, 34.0522], # LA
+        [2.3522, 48.8566],    # Paris
+        [139.6917, 35.6895],  # Tokyo
+        [-43.1729, -22.9068], # Rio
+    ])
+    
+    print(f"\nBatch encoding test:")
+    keys = encoder.encode_batch(coords)
+    for i, (coord, key) in enumerate(zip(coords, keys)):
+        decoded = encoder.decode(key)
+        print(f"  {coord} -> {key} -> {decoded}")
+    
+    # Performance test
+    print(f"\nPerformance test:")
+    import time
+    
+    # Generate random coordinates
+    np.random.seed(42)
+    test_coords = np.random.uniform([-180, -90], [180, 90], (10000, 2))
+    
+    # Test batch encoding performance
+    start_time = time.time()
+    batch_keys = encoder.encode_batch(test_coords)
+    batch_time = time.time() - start_time
+    
+    # Test individual encoding performance
+    start_time = time.time()
+    individual_keys = [encoder.encode(coord[0], coord[1]) for coord in test_coords]
+    individual_time = time.time() - start_time
+    
+    print(f"  Batch encoding: {batch_time:.4f}s for 10k coordinates")
+    print(f"  Individual encoding: {individual_time:.4f}s for 10k coordinates")
+    print(f"  Speedup: {individual_time / batch_time:.2f}x")
+    
+    # Verify results are identical
+    assert np.array_equal(batch_keys, individual_keys), "Batch and individual results differ!"
+    print(f"  ✓ Results verified identical")
+    
+    # Test encoder info
+    print(f"\nEncoder info:")
+    info = encoder.get_encoder_info()
+    for key, value in info.items():
+        print(f"  {key}: {value}")
+
+
+if __name__ == "__main__":
+    test_hilbert_encoder()

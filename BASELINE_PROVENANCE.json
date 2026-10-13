@@ -1,0 +1,92 @@
+[
+  {
+    "source": "/Users/ryan/Downloads/GeoIndex/0615_LESA/paper_sources/point_quadtree_python.py",
+    "symbol": "Node",
+    "start": 12,
+    "end": 16,
+    "sha256": "6e427a4752dc09674d118878e576787713fe30d698cf4769ee81164fb8905184"
+  },
+  {
+    "source": "/Users/ryan/Downloads/GeoIndex/0615_LESA/paper_sources/point_quadtree_python.py",
+    "symbol": "PythonPointQuadtree",
+    "start": 19,
+    "end": 83,
+    "sha256": "b8c20d9da33d6aa2b50904671701ef2849e96062f0d1d585142ca09f0f0175fc"
+  },
+  {
+    "source": "/Users/ryan/.codex/.chatgpt-projects/g-p-6ac8d0c162f88191a6e9926729149176/lesa_redesign_experiments_20261010/tree_refine_repair_20261012/worker.py",
+    "symbol": "Trees",
+    "start": 16,
+    "end": 36,
+    "sha256": "f4cfac54e62368add5137466e86350687a0b2fc2328020e189cf44d51902e09c"
+  },
+  {
+    "source": "/Users/ryan/Downloads/GeoIndex/0615_LESA/LESA_codebase/lesa-main/geoshape_core.py",
+    "symbol": "_normalize_rows",
+    "start": 54,
+    "end": 59,
+    "sha256": "8b9c307cb87bc46e97c007aad2f9562dc43aa67c5025bc2e50a8f9c7aa64b1d6"
+  },
+  {
+    "source": "/Users/ryan/Downloads/GeoIndex/0615_LESA/LESA_codebase/lesa-main/geoshape_core.py",
+    "symbol": "_normalize_vector",
+    "start": 62,
+    "end": 64,
+    "sha256": "26f7c41cb7d52b02eb68237b2e7817e7c7d1611aebe6c7215e2d5407692e5cb2"
+  },
+  {
+    "source": "/Users/ryan/Downloads/GeoIndex/0615_LESA/LESA_codebase/lesa-main/geoshape_core.py",
+    "symbol": "_validate_normalized_locations",
+    "start": 73,
+    "end": 81,
+    "sha256": "84d485e830f64de36145ba6db5db591a32f43ab634a55cc67283d184eaf8cf29"
+  },
+  {
+    "source": "/Users/ryan/Downloads/GeoIndex/0615_LESA/LESA_codebase/lesa-main/geoshape_core.py",
+    "symbol": "_validate_shape_embeddings",
+    "start": 84,
+    "end": 92,
+    "sha256": "75c6b3b29baa2986942a023e7fd7c5e0c2c237f287d298174f1c55c3a808dcb5"
+  },
+  {
+    "source": "/Users/ryan/Downloads/GeoIndex/0615_LESA/LESA_codebase/lesa-main/geoshape_core.py",
+    "symbol": "HNSWIndexWrapper",
+    "start": 95,
+    "end": 132,
+    "sha256": "c6c6819fbc879dec4a84b96d5667669c94a3ab31458cc158919ac54fdf8b8ee7"
+  },
+  {
+    "source": "/Users/ryan/Downloads/GeoIndex/0615_LESA/LESA_codebase/lesa-main/geoshape_core.py",
+    "symbol": "FusedJointBaseline",
+    "start": 371,
+    "end": 423,
+    "sha256": "643687bc2463d6e044a615ac3dbad73495f1562fdc08fe23dc154db249875472"
+  },
+  {
+    "source": "/Users/ryan/Downloads/GeoIndex/0615_LESA/LESA_codebase/lesa-main/geoshape_core.py",
+    "symbol": "shape_widen_baseline",
+    "start": 1490,
+    "end": 1528,
+    "sha256": "3c5fea8598b6a0f024dc78167221d724f26f0799a8f9787a66d6b22a818bb80c"
+  },
+  {
+    "source": "/Users/ryan/.codex/.chatgpt-projects/g-p-6ac8d0c162f88191a6e9926729149176/lesa_redesign_experiments_20261010/acorn_repair_20261012/bridge.cpp",
+    "destination": "baselines/acorn/bridge.cpp",
+    "sha256": "9cccd2edba00db3db7228266cbb77ae02b30a7fabe461e4364e697273c115246"
+  },
+  {
+    "source": "/Users/ryan/.codex/.chatgpt-projects/g-p-6ac8d0c162f88191a6e9926729149176/lesa_redesign_experiments_20261010/acorn_repair_20261012/ACORN_fixed.cpp",
+    "destination": "baselines/acorn/ACORN_fixed.cpp",
+    "sha256": "7d8509f0e06df07bb2ec0c2a2d9572b4533a657b64f0236b77a848b98e241214"
+  },
+  {
+    "source": "/Users/ryan/.codex/.chatgpt-projects/g-p-6ac8d0c162f88191a6e9926729149176/lesa_redesign_experiments_20261010/acorn_repair_20261012/fix.patch",
+    "destination": "baselines/acorn/fix.patch",
+    "sha256": "d72c3a0b94bb87200d0618bba2b1b968d00499cade7bb9e0e35da837cd88582e"
+  },
+  {
+    "source": "/Users/ryan/.codex/.chatgpt-projects/g-p-6ac8d0c162f88191a6e9926729149176/lesa_redesign_experiments_20261010/acorn_repair_20261012/acorn_corrected_backend.py",
+    "destination": "baselines/acorn/acorn_corrected_backend.py",
+    "sha256": "1dcbaa6fee2fc3fc405306114129c6fa6d3ca6ae88a8d997134202ac870efaf2"
+  }
+]

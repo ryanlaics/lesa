@@ -1,0 +1,156 @@
+[
+  {
+    "source": "code/common.py",
+    "symbol": "sha",
+    "start": 19,
+    "end": 19,
+    "sha256": "e06729923af2c5a5b18bae5d47797a96ffa5554dd78e314c162db9de2e2e594a"
+  },
+  {
+    "source": "code/common.py",
+    "symbol": "read",
+    "start": 20,
+    "end": 21,
+    "sha256": "f6397cf53120e9a158fa4e7f04ddbfa3e166bedc5018fcc3304ee68c071afd3c"
+  },
+  {
+    "source": "code/common.py",
+    "symbol": "dump",
+    "start": 28,
+    "end": 28,
+    "sha256": "78c33c2d7449888b69bbd03239a7f2023964257694dd9378bb4f5419ef27d7e5"
+  },
+  {
+    "source": "code/common.py",
+    "symbol": "window_mask",
+    "start": 76,
+    "end": 76,
+    "sha256": "d40d8a02e8a1f2fa80addd08ee23b28e003085b8e2f5b496d19197ddfcfe1df7"
+  },
+  {
+    "source": "code/run_p3_fixed.py",
+    "symbol": "fixed_query_cells",
+    "start": 26,
+    "end": 29,
+    "sha256": "4c1847059e99c2df790ade9e7d749ee55ce75cbe5012cd1dc3115dfe7df8a95b"
+  },
+  {
+    "source": "code/run_p3_fixed.py",
+    "symbol": "grain_analyze",
+    "start": 31,
+    "end": 40,
+    "sha256": "a87820a7b0d43f4d6398cdfac51e1fe8e4a1d8ec0125819ea4c22d46759adfe9"
+  },
+  {
+    "source": "code/run_p3_fixed.py",
+    "symbol": "set_grain",
+    "start": 14,
+    "end": 24,
+    "sha256": "abb900ba7b82e4fc4c249f78258e5d39bc56b1615e259ee33ecb50aad89c9723"
+  },
+  {
+    "source": "code/run_p3_storage_trees.py",
+    "symbol": "storage_analyze",
+    "start": 20,
+    "end": 23,
+    "sha256": "0060dcceffdc9dcbc82789ed40c74176c75ac67012aa27b84a39ebf5c44e6277"
+  },
+  {
+    "source": "code/run_p3_storage_trees.py",
+    "symbol": "cluster_lf",
+    "start": 46,
+    "end": 50,
+    "sha256": "89f7161343f67496e16409e459fa41205b26f36ba50bd3a681aa457c8c79699c"
+  },
+  {
+    "source": "code/routing_revision.py",
+    "symbol": "nnls3",
+    "start": 26,
+    "end": 35,
+    "sha256": "a8f9b5a613d21c4ca64616ccfe3d4858d9429c66b11751590d0ba6d966d576da"
+  },
+  {
+    "source": "code/routing_revision.py",
+    "symbol": "RevisedProgressive",
+    "start": 54,
+    "end": 90,
+    "sha256": "cfa52f74509e6f0bf2f8db7b56fae86d55e8d5d0972b90841624b69beced761a"
+  },
+  {
+    "source": "code/dedup_hnsw.py",
+    "symbol": "unique_index",
+    "start": 7,
+    "end": 30,
+    "sha256": "c2adbb52e655289949a1b943459427e4f5c985c12eed16f76598d5837ce35453"
+  },
+  {
+    "source": "code/dedup_hnsw.py",
+    "symbol": "PostingsProbe",
+    "start": 74,
+    "end": 122,
+    "sha256": "469be9928fdfcf4607347fdeed31aa393ad5755ef4c6cdbb67c957a671b7127e"
+  },
+  {
+    "source": "code/continuous_campaign.py",
+    "symbol": "new_location_first",
+    "start": 21,
+    "end": 24,
+    "sha256": "6e01b5572434949f7ab126e38aa2be11d5198a2fb2ee0e9c262251c94919b02a"
+  },
+  {
+    "source": "code/continuous_campaign.py",
+    "symbol": "path_name",
+    "start": 26,
+    "end": 29,
+    "sha256": "8b12006c04ab69215cc27a6b9dfcd0951a327420394403cfe9fe930401cc1e25"
+  },
+  {
+    "source": "code/continuous_campaign.py",
+    "symbol": "probe",
+    "start": 57,
+    "end": 66,
+    "sha256": "9337e58a7ee106d5e64796f97a3a92100be0fa3c04b811b06b92f1e329ebc172"
+  },
+  {
+    "source": "code/continuous_campaign.py",
+    "symbol": "Engine",
+    "start": 68,
+    "end": 117,
+    "sha256": "cad2cf101ff1c35f863836c61615274a42345f7bad14b0cf8ba2acdc7bc38a29"
+  },
+  {
+    "source": "data_processing.py",
+    "symbol": "GeometryProcessor",
+    "start": 49,
+    "end": 703,
+    "sha256": "38f1a4f81e61f74cc6693fa2c1373331633c256b37af0bdfae8f8b90ffb11cb4"
+  },
+  {
+    "source": "shape_autoencoder.py",
+    "symbol": "MixedGlobalPool2d",
+    "start": 14,
+    "end": 23,
+    "sha256": "c839c5f8b770faa5c11b641d93de3aedf533444221ba4f354c911f8eaac053e7"
+  },
+  {
+    "source": "shape_autoencoder.py",
+    "symbol": "LightShapeAutoencoder64",
+    "start": 26,
+    "end": 119,
+    "sha256": "ba808daa436d63d5ff1c1a877d54115767b52e65ea2e327cbc5daba6ef1392f1"
+  },
+  {
+    "source": "shape_autoencoder.py",
+    "symbol": "ShapeAutoencoderLoss",
+    "start": 122,
+    "end": 141,
+    "sha256": "a3425b64a5048d0cdb0c382116f033cb8917d05a3abf79f6b268bab60c474a2f"
+  },
+  {
+    "source": "shape_autoencoder.py",
+    "symbol": "create_shape_autoencoder",
+    "start": 144,
+    "end": 160,
+    "sha256": "c4c64d02e5c0845efadf96bd72922332a022384ca864183a3ef851d559024109"
+  }
+]

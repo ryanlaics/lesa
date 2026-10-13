@@ -1,0 +1,17 @@
+{
+  "python": "3.12",
+  "packages": {
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "rtree": "1.4.1",
+    "hnswlib": "0.8.0"
+  },
+  "checks": {
+    "lesa_core": "passed",
+    "tree_refine_correctness": "passed",
+    "fused_joint_interface": "passed",
+    "shape_widen_control_flow": "passed",
+    "acorn_native_build": "not run; native source and patch included",
+    "cge": "not rerun; unchanged from previous package"
+  }
+}

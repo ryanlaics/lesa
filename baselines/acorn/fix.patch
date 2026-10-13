@@ -1,0 +1,11 @@
+--- ACORN.cpp
++++ ACORN.cpp
+@@ -1058,7 +1058,7 @@
+     float d_nearest = ptdis(nearest);
+ 
+     // needed for backtracking in hybrid search - TODO DEPRECATED, remove backtracking things
+-    std::vector<storage_idx_t> ep_per_level(max_level); // idx of nearest node per level
++    std::vector<storage_idx_t> ep_per_level(max_level + 1); // idx of nearest node per level
+     ep_per_level[level] = nearest;
+ 
+     for (; level > pt_level; level--) {

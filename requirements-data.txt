@@ -1,7 +1,0 @@
-# Optional dependencies for raw dataset preparation.
--r requirements.txt
-osmium>=3.6
-pyproj>=3.5
-ijson>=3.2
-pyogrio>=0.7
-geopandas>=0.14

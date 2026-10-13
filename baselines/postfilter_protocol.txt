@@ -1,0 +1,5 @@
+ # Frozen no-fallback is the vector-index-plus-post-filter external baseline.
+ if not paired_refresh:
+  frozen=copy.copy(c);frozen.probe_ef_min=200;table=cost_curve(frozen,root/'curves/frozen-beta1-efmin200',1,k);fe=Engine(frozen,coef,table,beta=1,analysis=storage_analyze)
+  calls['Prog-nofallback-frozen']=engine_callback(fe,'Prog-nofallback',k)
+ method_parameters={}
